@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Deep · proposal for Pasha</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,700;0,800;1,300&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0807;--esp:#1a120d;--copper:#d58a5a;--cream:#f2e8dc;--mute:#a8988a;--line:#ffffff1f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:'Inter Tight',Inter,Arial,sans-serif;color:var(--cream)}
+#viewport{position:fixed;inset:0 0 56px 0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;overflow:hidden;background:var(--ink);opacity:0;visibility:hidden;transition:opacity .5s}
+.slide.on{opacity:1;visibility:visible}
+aside.notes{display:none}
+#bar{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:center;gap:10px;background:#000;color:#bbb;font:14px 'Inter Tight',Arial}
+#bar button{background:#161210;color:#eee;border:1px solid #3a2f28;border-radius:99px;padding:8px 16px;font:inherit;cursor:pointer}
+#bar button:hover{border-color:var(--copper)}
+#count{min-width:70px;text-align:center;letter-spacing:.1em}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.kick{font:600 12px 'Inter Tight';letter-spacing:.24em;text-transform:uppercase;color:var(--copper)}
+.mono{font:500 11px 'Inter Tight';letter-spacing:.2em;text-transform:uppercase;color:#cbbcae}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #ffffff33;border-radius:99px;padding:8px 14px;font:500 13px 'Inter Tight';color:var(--cream);backdrop-filter:blur(8px);background:#ffffff10}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--copper)}
+.ai{position:absolute;right:18px;bottom:16px}
+.big{font:800 112px/.86 'Inter Tight';letter-spacing:-.055em}
+.mid{font:800 64px/.92 'Inter Tight';letter-spacing:-.05em}
+.big i,.mid i,.huge i{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.02em;color:var(--copper)}
+.huge{font:800 150px/.82 'Inter Tight';letter-spacing:-.06em}
+.lead{font:400 19px/1.5 'Inter Tight';color:#e2d5c7;max-width:520px}
+.small{font:400 13px/1.5 'Inter Tight';color:var(--mute)}
+.pn{position:absolute;right:56px;bottom:30px}
+.ft{position:absolute;left:64px;bottom:30px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.num b{display:block;font:700 46px 'Inter Tight';letter-spacing:-.04em}
+.num span{font:500 11px 'Inter Tight';letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.cu{color:var(--copper)}
+.photoR{position:absolute;right:0;top:0;bottom:0;width:58%;overflow:hidden}
+.photoR::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--ink) 0%,rgba(11,8,7,0) 30%)}
+.txtL{position:absolute;left:64px;top:56px;width:560px}
+.photoR~.txtL .lead{max-width:470px}
+.cover .photoR::after{background:linear-gradient(90deg,var(--ink) 0%,rgba(11,8,7,0) 16%)}
+table{border-collapse:collapse;width:100%}
+th{font:600 11px 'Inter Tight';letter-spacing:.18em;text-transform:uppercase;color:var(--mute);text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+td{padding:16px 14px;border-bottom:1px solid var(--line);font:400 17px 'Inter Tight';color:#e8dccf}
+td.n{font:700 30px 'Inter Tight';letter-spacing:-.03em;color:var(--cream)}
+/* motion: replays each time a slide is shown */
+@keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+@keyframes wipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+.slide.on .a1{animation:up .9s cubic-bezier(.2,.7,.2,1) both}
+.slide.on .a2{animation:up .9s .15s cubic-bezier(.2,.7,.2,1) both}
+.slide.on .a3{animation:up .9s .3s cubic-bezier(.2,.7,.2,1) both}
+.slide.on .a4{animation:up .9s .45s cubic-bezier(.2,.7,.2,1) both}
+.slide.on .a5{animation:up .9s .6s cubic-bezier(.2,.7,.2,1) both}
+.slide.on .zoom{animation:zoom 7s ease-out both}
+.slide.on .wipe{animation:wipe 1.1s cubic-bezier(.7,0,.2,1) both}
+/* bento */
+.bento{position:absolute;inset:22px;display:grid;grid-template-columns:1.25fr .8fr .8fr;grid-template-rows:1fr 1fr;gap:14px}
+.tile{position:relative;border-radius:22px;overflow:hidden;background:var(--esp)}
+.tile.t{grid-row:1/3;padding:44px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(120% 90% at 0% 0%,#3a2418 0%,#140d09 60%)}
+.cap{position:absolute;left:16px;bottom:14px}
+.card{border:1px solid var(--line);border-radius:20px;padding:26px;background:#ffffff06}
+.card b{display:block;font:700 40px 'Inter Tight';letter-spacing:-.04em;margin-bottom:8px}
+.card span{font:400 15px/1.45 'Inter Tight';color:#cdbfb1}
+.q{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.02em}
+.q i{font-style:italic;color:var(--copper)}
+.ask{border-left:2px solid var(--copper);padding-left:14px;font:500 15px/1.45 'Inter Tight';color:#e8dccf}
+.ask span{display:block;font:600 11px 'Inter Tight';letter-spacing:.2em;text-transform:uppercase;color:var(--copper);margin-bottom:4px}
+.pts{list-style:none;display:grid;gap:12px}
+.pts li{font:400 18px/1.45 'Inter Tight';color:#e2d5c7;padding-left:22px;position:relative}
+.pts li::before{content:"";position:absolute;left:0;top:10px;width:8px;height:8px;border-radius:50%;background:var(--copper)}
+.ph{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 11px 'Inter Tight';letter-spacing:.18em;text-transform:uppercase;color:#ffffff55;border:1px dashed #ffffff30;border-radius:99px;padding:6px 12px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- 1 COVER (A, the hook) -->
+<section class="slide cover" style="background:var(--ink)">
+  <div class="photoR"><div class="bg zoom" style="background-image:url(img/hero.jpg),radial-gradient(70% 60% at 60% 55%,#3a2418 0%,#140d09 80%);background-position:100% center;transform-origin:85% 40%"></div></div>
+  <div class="a1" style="position:absolute;left:64px;top:44px;display:flex;gap:18px;align-items:center"><span class="mono">Proposal for Pasha · December 2026</span><span class="pill"><span class="dot"></span>Made by a practising dentist</span></div>
+  <p class="q a2" style="position:absolute;left:60px;top:124px;width:540px;font-size:76px;line-height:.98">“I stopped gargling mouthwash and started spraying <i>the back of my tongue.</i>”</p>
+  <div class="ask a3" style="position:absolute;left:64px;bottom:96px;width:520px"><span>Decision asked</span>Deep as the one add-on in the Coda box, months 2–3. It doesn't pay on its own; slide 9 shows why.</div>
+  <div class="a4" style="position:absolute;left:64px;right:64px;bottom:34px;display:flex;justify-content:space-between"><span class="mono">Deep · tonsil &amp; tongue breath spray</span><span class="pill" style="padding:5px 10px;font-size:11px">Concept · AI images</span></div>
+  <aside class="notes">Working name. House brand not decided. The hook is the test-ad line, said by the brand, never by a fake customer.</aside>
+</section>
+
+<!-- 2 SUMMARY -->
+<section class="slide">
+  <div class="txtL" style="width:1150px">
+    <span class="kick a1">In one page</span>
+    <h2 class="mid a2" style="margin-top:18px">Strong demand, a cheap shelf.<br><i>A bigger Coda box, not a second business.</i></h2>
+  </div>
+  <div class="a3" style="position:absolute;left:64px;top:262px;display:flex;gap:56px">
+    <div class="num"><b>574</b><span>live ads, US leader · 442 new in 30 days</span></div>
+    <div class="num"><b>3×</b><span>German searches: tonsil stones vs whitening</span></div>
+    <div class="num"><b class="cu">€14.87</b><span>what the lab can charge per bottle</span></div>
+  </div>
+  <ul class="pts a4" style="position:absolute;left:64px;right:64px;top:390px">
+    <li>Most bad breath starts at the back of the tongue and the tonsils, where a brush and a rinse don't reach.</li>
+    <li>Deep: a slim spray with a long angled nozzle that reaches it. Three bottles for three moments, one a month.</li>
+    <li>In Germany nothing sells this job as a consumable. Shelf breath products cost €5–26.</li>
+    <li>Sold alone with ads it loses money. Added to a Coda order (no extra ad, no extra box) it keeps 25% net.</li>
+    <li>The ask: pick one add-on for months 2–3. Our pick is Deep, if the 100-person test shows people use it every month.</li>
+  </ul>
+  <div class="pn mono">02</div>
+</section>
+
+<!-- 3 MARKET PROOF -->
+<section class="slide">
+  <div class="txtL" style="width:1150px">
+    <span class="kick a1">Proof of demand</span>
+    <h2 class="mid a2" style="margin-top:18px">America is buying it.<br><i>Germany is searching for it.</i></h2>
+  </div>
+  <div style="position:absolute;left:64px;right:64px;top:300px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+    <div class="card a2"><b>$57–76k</b><span>a month for one US tonsil-and-tongue spray at $39, with 574 live ads and still adding</span></div>
+    <div class="card a3"><b class="cu">41 vs 13</b><span>German searches for "tonsil stones" against "teeth whitening", steady all year</span></div>
+    <div class="card a4"><b>163K</b><span>views in two weeks for one German video on getting rid of them</span></div>
+    <div class="card a5"><b>0</b><span>sprays or rinses sold for this job in Germany, only two devices with no ads</span></div>
+  </div>
+  <p class="small a5" style="position:absolute;left:64px;bottom:34px;max-width:1100px">Ad-intelligence estimates and Google Trends (Germany, 12 months), read 1 Dec 2026. Top German autocomplete: "bad breath spray" + drugstore names: people want something to buy.</p>
+  <div class="pn mono">03</div>
+  <aside class="notes">Riverwell (US) $57–76k/month seller estimate, 574 active ads / 442 new in 30 days (Brandsearch 1 Dec). Trends DE (German terms): tonsil stones 41, teeth whitening 13, bad breath 75, tongue coating 9; "tongue scraper" +110%. One German YouTube video on removing tonsil stones: 163K views in 2 weeks. DE: luniva.at and oral-clean.de devices $79.99, 0 active ads. Revenue bands are estimates for ranking only.</aside>
+</section>
+
+<!-- 4 PROBLEM (the tongue map) -->
+<section class="slide">
+  <div class="txtL" style="width:640px">
+    <span class="kick a1">The problem</span>
+    <h2 class="big a2" style="margin-top:20px;font-size:92px">Bad breath<br>doesn't live<br><i>on your teeth.</i></h2>
+    <p class="lead a3" style="margin-top:26px;max-width:500px">It sits on the back of the tongue and round the tonsils. Mouthwash rinses the front and fades in an hour. People write "bad breath despite brushing three times a day and a tongue scraper".</p>
+  </div>
+  <svg class="a3" width="430" height="500" viewBox="0 0 430 500" style="position:absolute;right:110px;top:110px">
+    <defs><radialGradient id="g" cx="50%" cy="22%" r="55%"><stop offset="0" stop-color="#d58a5a" stop-opacity=".85"/><stop offset=".6" stop-color="#d58a5a" stop-opacity=".18"/><stop offset="1" stop-color="#d58a5a" stop-opacity="0"/></radialGradient></defs>
+    <path d="M215 40 C320 40 375 70 370 150 C366 250 345 340 300 410 C275 452 250 476 215 476 C180 476 155 452 130 410 C85 340 64 250 60 150 C55 70 110 40 215 40 Z" fill="#1d140f" stroke="#f2e8dc" stroke-opacity=".55" stroke-width="1.5"/>
+    <path d="M215 40 C320 40 375 70 370 150 L368 195 L62 195 L60 150 C55 70 110 40 215 40 Z" fill="url(#g)"/>
+    <line x1="215" y1="80" x2="215" y2="430" stroke="#f2e8dc" stroke-opacity=".2" stroke-dasharray="3 7"/>
+    <g fill="#f2e8dc" fill-opacity=".55"><circle cx="140" cy="95" r="2.2"/><circle cx="170" cy="120" r="2.2"/><circle cx="200" cy="85" r="2.2"/><circle cx="245" cy="110" r="2.2"/><circle cx="285" cy="90" r="2.2"/><circle cx="300" cy="135" r="2.2"/><circle cx="125" cy="150" r="2.2"/><circle cx="260" cy="160" r="2.2"/><circle cx="190" cy="165" r="2.2"/><circle cx="330" cy="120" r="2.2"/><circle cx="100" cy="110" r="2.2"/></g>
+    <text x="215" y="18" text-anchor="middle" font-family="Inter Tight" font-size="12" letter-spacing="2.4" fill="#d58a5a">BACK · TONSILS</text>
+    <text x="215" y="235" text-anchor="middle" font-family="Instrument Serif" font-style="italic" font-size="26" fill="#d58a5a">where it starts</text>
+    <text x="215" y="497" text-anchor="middle" font-family="Inter Tight" font-size="12" letter-spacing="2.4" fill="#a8988a">TIP · WHERE MOUTHWASH GOES</text>
+  </svg>
+  <div class="pn mono">04</div>
+  <aside class="notes">Reframe: tongue coating is the main source of oral malodour (standard dental literature; Pasha to confirm in his words). Complaint quote: two German Q&A threads (gutefrage.net), translated. Claim rule: we never say the spray removes tonsil stones (medical).</aside>
+</section>
+
+<!-- 5 THE PRODUCT -->
+<section class="slide">
+  <div class="photoR"><div class="bg zoom" style="background-image:url(img/pack.jpg),radial-gradient(70% 60% at 60% 55%,#3a2418 0%,#140d09 80%);background-position:100% center;transform-origin:80% 50%"></div><span class="pill ai" style="padding:5px 10px;font-size:11px">Concept · AI images</span></div>
+  <div class="txtL">
+    <span class="kick a1">The product · borrowed from throat sprays</span>
+    <h2 class="huge a2" style="margin:18px 0">Deep<i>.</i></h2>
+    <p class="lead a3">Not another mouthwash that rinses your teeth while the smell sits at the back. A slim matte spray with a long angled nozzle that folds flat for the pocket. Two sprays to the back of the tongue after brushing.</p>
+    <div class="chips a3" style="margin-top:24px"><span class="pill">Fresh breath</span><span class="pill">Cleans the back of the tongue</span><span class="pill">Alcohol-free</span></div>
+  </div>
+  <div class="a4" style="position:absolute;left:64px;bottom:48px;display:flex;gap:44px">
+    <div class="num"><b>€24.90</b><span>added to a Coda order</span></div>
+    <div class="num"><b>20 ml</b><span>about a month</span></div>
+    <div class="num"><b class="cu">First</b><span>tonsil-and-tongue<br>spray in Germany</span></div>
+  </div>
+  <aside class="notes">Allowed claims (cosmetic, EU and US): "fresh breath", "cleans the back of the tongue". Never: removes/dissolves tonsil stones, anti-plaque, anti-gingivitis. 20 ml ≈ 140 sprays at ~0.14 ml; 2 sprays twice a day ≈ 120 a month [estimate, lab to confirm]. "First": no consumable for the job found in DE on 1 Dec; re-check before any ad.</aside>
+</section>
+
+<!-- 6 THREE MOMENTS (bento) -->
+<section class="slide" style="background:#060403">
+  <div class="bento">
+    <div class="tile t a1">
+      <span class="kick">Three bottles, one job each</span>
+      <h2 class="mid" style="font-size:72px">One spray.<br><i>Three moments.</i></h2>
+      <div style="display:grid;gap:10px">
+        <span class="mono"><span class="cu">Morning</span> · the strongest clean, for waking up</span>
+        <span class="mono"><span class="cu">After coffee</span> · in the pocket, for meetings</span>
+        <span class="mono"><span class="cu">Night</span> · mild, no sharp mint, before bed</span>
+      </div>
+    </div>
+    <div class="tile a2"><div class="bg" style="background-image:url(img/shot5.jpg),linear-gradient(135deg,#2a1d16,#120c09)"></div><span class="pill cap">the three, same size</span></div>
+    <div class="tile a3"><div class="bg" style="background-image:url(img/shot1.jpg),linear-gradient(135deg,#2a1d16,#120c09);background-position:center 8%"></div><span class="pill cap">after coffee</span></div>
+    <div class="tile a3"><div class="bg" style="background-image:url(img/shot3.jpg),linear-gradient(135deg,#2a1d16,#120c09)"></div><span class="pill cap">the nozzle</span></div>
+    <div class="tile a4"><div class="bg" style="background-image:url(img/shot6.jpg),linear-gradient(135deg,#2a1d16,#120c09);background-position:70% 40%"></div><span class="pill cap">night</span></div>
+  </div>
+  <aside class="notes">Flavours are a lab question: Morning mint + eucalyptus, After coffee cool mint, Night mild (xylitol, no strong menthol). Same base formula, so one batch can split three ways.</aside>
+</section>
+
+<!-- 7 FILM -->
+<section class="slide" style="background:#060403">
+  <div class="txtL" style="width:520px;top:120px">
+    <span class="kick a1">The concept film · 27 s · silent</span>
+    <h2 class="mid a2" style="margin-top:18px">How it looks<br><i>in the feed.</i></h2>
+    <p class="lead a3" style="margin-top:20px">The switch line, the nozzle, the three moments, the dentist, the Coda box.</p>
+    <p class="small a4" style="margin-top:16px">Built from concept images. Final ads use the real product and Pasha on camera.</p>
+  </div>
+  <div class="a2" style="position:absolute;right:120px;top:36px;bottom:36px;width:363px;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px #000;border:1px solid #ffffff1a;background:linear-gradient(160deg,#2a1d16,#0b0807)"><video src="img/deep_concept_v3.mp4" poster="img/deep_concept_v3_poster.jpg" muted loop playsinline preload="auto" style="width:100%;height:100%;object-fit:cover;display:block"></video></div>
+  <div class="pn mono">07</div>
+</section>
+
+<!-- 8 THE LAB ASK -->
+<section class="slide">
+  <div class="txtL" style="width:1150px">
+    <span class="kick a1">What we ask the maker</span>
+    <h2 class="mid a2" style="margin-top:18px">A simple cosmetic.<br><i>One number decides it.</i></h2>
+  </div>
+  <div style="position:absolute;left:64px;right:64px;top:270px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px">
+    <div class="card a2"><span class="mono">The formula</span><b style="margin-top:12px;font-size:28px">Water, zinc, xylitol</b><span>plus glycerin, menthol, aloe and a preservative. Alcohol-free. The same kind of list the US leader uses. Pasha signs off what goes in.</span></div>
+    <div class="card a3"><span class="mono">The ceiling</span><b class="cu" style="margin-top:12px">≤ €14.87</b><span>per filled bottle with nozzle and label. At the €19.90 stress price: ≤ €11.82.</span></div>
+    <div class="card a4"><span class="mono">The maker</span><b style="margin-top:12px;font-size:28px">Cosmetics GMP</b><span>A lab certified for cosmetics. Prices asked at 100, 1,000 and 5,000 bottles, in the same email as Coda.</span></div>
+  </div>
+  <p class="small a5" style="position:absolute;left:64px;bottom:40px;max-width:1100px">No maker chosen yet. Quotes go to the Hungarian lab, specialist makers and labs in Spain. We'd simply be a customer.</p>
+  <div class="pn mono">08</div>
+  <aside class="notes">Formula from Riverwell's public ingredient list (27 Nov). ISO 22716 needed. Pump spray, not aerosol. The nozzle length must be checked in the EU safety assessment (gag reflex). Ceilings from economics.py (1 Dec), not quotes.</aside>
+</section>
+
+<!-- 9 WHAT ONE ORDER EARNS -->
+<section class="slide">
+  <div class="txtL" style="width:1150px">
+    <span class="kick a1">What one order earns · Germany</span>
+    <h2 class="mid a2" style="margin-top:18px">On its own, it loses.<br><i>In the Coda box, it pays.</i></h2>
+  </div>
+  <div style="position:absolute;left:64px;top:262px;width:700px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card a3" style="opacity:.78">
+      <span class="mono">Sold alone · ads + shipping</span>
+      <b style="margin-top:14px">€1.47</b>
+      <span>is all a maker could charge per bottle, even at €29.90–94.90. Real bottles start around €3.</span>
+      <div style="margin-top:16px"><span class="pill">Doesn't work</span></div>
+    </div>
+    <div class="card a4" style="border-color:#d58a5a66;background:#d58a5a0d">
+      <span class="mono">Added to a Coda order</span>
+      <b class="cu" style="margin-top:14px">€14.87</b>
+      <span>a maker can charge at €24.90, and we still keep 25% net. At €19.90: up to €11.82.</span>
+      <div style="margin-top:16px"><span class="pill" style="border-color:#d58a5a88"><span class="dot"></span>Works</span></div>
+    </div>
+  </div>
+  <div class="a5" style="position:absolute;right:64px;top:262px;width:400px">
+    <table>
+      <tr><th>The box</th><th>Price</th></tr>
+      <tr><td>Coda, 2 months (what the ads sell)</td><td class="n" style="font-size:22px">€71.90</td></tr>
+      <tr><td>+ Deep, one bottle</td><td class="n" style="font-size:22px">€24.90</td></tr>
+      <tr><td>Order</td><td class="n cu" style="font-size:22px">€96.80</td></tr>
+    </table>
+    <p class="small" style="margin-top:14px">Same ad, same shipping, a bigger box.</p>
+  </div>
+  <p class="small a5" style="position:absolute;left:64px;bottom:40px;max-width:1100px">VAT 19% (cosmetic). Ceilings for the maker, not quotes. German rivals €5–26; the US leader sells at about €34.</p>
+  <div class="pn mono">09</div>
+  <aside class="notes">economics.py, 1 Dec. Hero run: 3-month lead, ads €25 (stress €37), shipping €6.50, ladder €29.90/54.90/74.90/94.90 → lab number €1.47 (floor €3). Add-on: no ads, no shipping, VAT 19%, 25% net. Competitors: CB12 spray €3.61–4.99, CB12 rinse €7.93–8.89, OMNi-BiOTiC €19.72, Nupure €19.90–26, Riverwell ≈ €33.60 (US).</aside>
+</section>
+
+<!-- 10 HOW WE SELL -->
+<section class="slide">
+  <div class="txtL" style="width:1150px">
+    <span class="kick a1">How we sell</span>
+    <h2 class="mid a2" style="margin-top:18px">Our own shop first. <i>One product at a time.</i></h2>
+  </div>
+  <div style="position:absolute;left:64px;right:64px;top:250px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+    <div class="card a2"><span class="mono">Month 0</span><b style="margin-top:10px;font-size:28px">Test</b><span>About 100 people use real product for a month, Deep included, some of them Pasha's patients.</span></div>
+    <div class="card a3"><span class="mono">Months 1–6</span><b style="margin-top:10px;font-size:28px">Shopify + Meta</b><span>Coda launches alone. We own every customer and their email for refills.</span></div>
+    <div class="card a4"><span class="mono">Months 2–3</span><b style="margin-top:10px;font-size:28px">One add-on</b><span>Deep joins the box at checkout and in the refill email. No extra ad cost.</span></div>
+    <div class="card a5"><span class="mono">Month 6</span><b class="cu" style="margin-top:10px;font-size:28px">$20k</b><span>in sales a month: the milestone that unlocks Amazon. Then $50k by month 12, $80k by 18–24.</span></div>
+  </div>
+  <p class="small a5" style="position:absolute;left:64px;bottom:40px;max-width:1000px">Number to watch for Deep: how many Coda buyers add it, and how many reorder it the next month.</p>
+  <div class="pn mono">10</div>
+  <aside class="notes">Mould: Shopify + Meta first, own the customer, one product launched at a time, one add-on in months 2–3. Test = the product-first ~100-unit test from the 2 Dec email (replaces the €140 sign-up test).</aside>
+</section>
+
+<!-- 11 LAUNCH BUDGET -->
+<section class="slide">
+  <div class="txtL" style="width:1150px">
+    <span class="kick a1">Launch budget · Germany</span>
+    <h2 class="mid a2" style="margin-top:18px">Deep rides on Coda's launch. <i>It adds little.</i></h2>
+  </div>
+  <div style="position:absolute;left:64px;right:64px;top:232px;display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:14px">
+    <div class="card a2"><span class="mono">Coda launch · already planned</span><b style="margin-top:12px">€1,900–3,600</b><span>then ≈ €700 a month (ads ≈ €520, Shopify €36, apps €45, content €60–100, packaging law €17).</span></div>
+    <div class="card a3"><span class="mono">Deep on top · one-off</span><b class="cu" style="margin-top:12px">€1,180–3,060</b>
+      <span style="display:block;margin-top:6px;line-height:1.7">First small batch €430–860 · labels and boxes €150–400 · claims check, with Coda's €300–1,000 · EU cosmetic safety report and notification €300–800</span></div>
+    <div class="card a4"><span class="mono">Deep on top · every month</span><b style="margin-top:12px">≈ €0</b><span>No own ads, no own shipping: it goes in the Coda box. Stock is the only cost.</span></div>
+  </div>
+  <p class="small a5" style="position:absolute;left:64px;bottom:40px;max-width:1100px">Cost lines from our standard launch sheet. Batch, packaging and safety-report figures are estimates until makers quote.</p>
+  <div class="pn mono">11</div>
+  <aside class="notes">costs.md (9 Nov): batch $500–1,000 → €430–860; labels €150–400; lawyer €300–1,000 (can be one bundled consult with Coda). EU cosmetics need a safety report (CPSR) by a qualified assessor + CPNP notification + an EU Responsible Person: €300–800 is my estimate, NOT VERIFIED. Coda figures from the Coda deck v5.</aside>
+</section>
+
+<!-- 12 AMAZON THEN US -->
+<section class="slide">
+  <div class="txtL" style="width:1150px">
+    <span class="kick a1">Then</span>
+    <h2 class="mid a2" style="margin-top:18px">Amazon once it's proven. <i>Then the US.</i></h2>
+  </div>
+  <div class="a3" style="position:absolute;left:64px;right:64px;top:240px">
+    <table>
+      <tr><th style="width:22%">Step</th><th>What and why</th></tr>
+      <tr><td class="n" style="font-size:22px">Not at launch</td><td>On Amazon we'd pay fees and never learn who the buyer is. The shop proves the product first.</td></tr>
+      <tr><td class="n" style="font-size:22px">~Month 6 · Amazon.de</td><td>Once the shop shows people reorder. Our own EU seller account. A small pump spray is light and simple to store.</td></tr>
+      <tr><td class="n" style="font-size:22px">Europe</td><td>One set of EU cosmetic rules, so the same bottle sells in France, Italy and Spain.</td></tr>
+      <tr><td class="n cu" style="font-size:22px">~Month 12 · US</td><td>Shopify + Amazon.com, with your offices and your name. The US leader already proves $39 a bottle.</td></tr>
+    </table>
+  </div>
+  <p class="small a4" style="position:absolute;left:64px;bottom:40px">Amazon fees not checked yet · no Amazon data used in this deck</p>
+  <div class="pn mono">12</div>
+  <aside class="notes">Own EU account (Amazon.de first) is the default. Pump spray, alcohol-free: should not be dangerous goods at Amazon; check. US: cosmetic only; anti-plaque or anti-gingivitis claims would make it an OTC drug. US makers list MOQs 2,500–5,000, so the US starts from the EU batch.</aside>
+</section>
+
+<!-- 13 RISKS -->
+<section class="slide">
+  <div class="txtL" style="width:1150px">
+    <span class="kick a1">Rules and risks</span>
+    <h2 class="mid a2" style="margin-top:18px">Where it could break, <i>and the fix.</i></h2>
+  </div>
+  <div class="a3" style="position:absolute;left:64px;right:64px;top:224px">
+    <table>
+      <tr><th style="width:52%">Risk</th><th>What we do</th></tr>
+      <tr><td>"Removes tonsil stones" is a medical claim; anti-plaque is a drug claim in the US</td><td>Only "fresh breath" and "cleans the back of the tongue"</td></tr>
+      <tr><td>Alone, it loses money on ads</td><td>Never sold alone with ads; only in the Coda box</td></tr>
+      <tr><td>A third add-on next to Seven and Reset breaks "one add-on"</td><td>Pick one for months 2–3; the others wait</td></tr>
+      <tr><td>A long nozzle at the back of the mouth: gag reflex, safety</td><td>Nozzle length in the safety report; checked in the 100-person test</td></tr>
+      <tr><td>Maker price unknown; "first in Germany" can change</td><td>Ceiling €14.87 in the quote request; re-check the shelf before ads</td></tr>
+    </table>
+  </div>
+  <div class="pn mono">13</div>
+</section>
+
+<!-- 14 DECISION -->
+<section class="slide">
+  <div class="bg zoom" style="background-image:url(img/shot9.jpg);background-position:center 30%;opacity:.28;filter:blur(14px)"></div>
+  <div style="position:absolute;inset:0;background:linear-gradient(90deg,var(--ink) 30%,rgba(11,8,7,.4) 100%)"></div>
+  <div class="txtL" style="width:1150px">
+    <span class="kick a1">The decision</span>
+    <h2 class="big a2" style="margin-top:20px;font-size:84px">One add-on<br><i>for the Coda box.</i></h2>
+  </div>
+  <div style="position:absolute;left:64px;right:64px;top:330px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px">
+    <div class="card a3" style="border-color:#d58a5a66;background:#d58a5a0d"><span class="mono">Our pick</span><b class="cu" style="margin-top:10px;font-size:32px">Deep</b><span>Strongest demand: 3× the searches of whitening, nothing sold for it in Germany. Maker ceiling €14.87.</span></div>
+    <div class="card a4"><span class="mono">Option</span><b style="margin-top:10px;font-size:32px">Seven</b><span>Same "after coffee" story as Coda, a study behind it. Ceiling €13.23–16.63.</span></div>
+    <div class="card a5"><span class="mono">Option</span><b style="margin-top:10px;font-size:32px">Reset</b><span>A visible result. Fewer searches; whitening shelf is crowded. Ceiling €17.92.</span></div>
+  </div>
+  <p class="lead a5" style="position:absolute;left:64px;bottom:44px;max-width:1100px;font-size:16px">Next: put Deep in the 100-person test, add it to the maker quote request with Coda, and one bundled claims check. Nothing is spent without your yes.</p>
+  
+  <aside class="notes">Our pick is a judgement [C]: demand signals favour Deep (German searches: tonsil stones 41 vs whitening 13; 0 DE consumables), Seven fits Coda's story best. The 100-person test decides: use rate after a month.</aside>
+</section>
+
+</div></div>
+<div id="bar"><button id="prev" aria-label="Previous slide">&#8592;</button><span id="count"></span><button id="next" aria-label="Next slide">&#8594;</button><button id="fs" aria-label="Full screen">&#9974;</button></div>
+<script>
+(function(){
+  var L=[].slice.call(document.querySelectorAll('#stage>.slide')),idx=0;
+  function fit(){var v=document.getElementById('viewport');var k=Math.min(v.clientWidth/1280,v.clientHeight/720);document.getElementById('stage').style.transform='scale('+k+')';}
+  function show(){if(idx<0)idx=0;if(idx>=L.length)idx=L.length-1;L.forEach(function(s){s.classList.remove('on')});void document.body.offsetWidth;L[idx].classList.add('on');L.forEach(function(x){x.querySelectorAll('video').forEach(function(v){v.pause()})});L[idx].querySelectorAll('video').forEach(function(v){try{v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){})}catch(e){}});document.getElementById('count').textContent=(idx+1)+' / '+L.length;try{history.replaceState(null,'','#'+(idx+1))}catch(e){}}
+  var m=/^#(\d+)$/.exec(location.hash);if(m)idx=parseInt(m[1],10)-1;
+  document.getElementById('prev').onclick=function(){idx--;show()};
+  document.getElementById('next').onclick=function(){idx++;show()};
+  document.getElementById('fs').onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();idx++;show()}if(e.key==='ArrowLeft'){idx--;show()}});
+  var sx=null;document.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});document.addEventListener('touchend',function(e){if(sx===null)return;var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50){idx+=d<0?1:-1;show()}sx=null});
+  window.addEventListener('resize',fit);fit();show();
+})();
+</script>
+</body>
+</html>
